@@ -25,7 +25,8 @@
   --accent-ink:#141E29;
   --radius:14px;
   --pad:16px;
-  --nav-h:64px;
+  --nav-h:90px;
+  --corner-clear:48px;
   --display:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
   --body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -269,7 +270,9 @@ svg.spark{display:block;width:100%;height:56px;overflow:visible}
 /* nav */
 nav{
   position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
-  padding-bottom:env(safe-area-inset-bottom,0px);
+  /* Reserve the bottom strip so a host-injected corner badge can't sit on a tap
+     target. The buttons live entirely above it. */
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--corner-clear));
   background:color-mix(in srgb,var(--ground) 94%,transparent);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line);display:flex;
