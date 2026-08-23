@@ -186,7 +186,16 @@ input[type="number"]::placeholder{color:var(--dim);font-weight:500}
 }
 
 /* cardio + finish */
-.cardio-grid{display:flex;gap:10px}
+.cardio-grid{display:flex;gap:10px;align-items:flex-end}
+.cardio-grid select{
+  width:100%;min-height:46px;background:var(--ground);border:1px solid var(--line);
+  border-radius:10px;padding:11px 10px;font-family:var(--display);font-weight:700;
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 21px,calc(100% - 11px) 21px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px;
+}
+.cardio-grid select:focus{border-color:var(--accent);outline:none}
 .cardio-grid > div{flex:1}
 .cardio-grid span{display:block;font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
 .primary{
@@ -390,10 +399,89 @@ var EX={
   carry:{name:"Farmer's carry",sets:3,lo:30,hi:40,type:"time",
     setup:"One dumbbell in each hand, arms at your sides. Stand tall, shoulders back and down.",
     move:"Walk. Small controlled steps, breathing normally. Set them down when the clock runs out.",
-    watch:"Don't lean to one side or let your shoulders shrug up. If your grip gives out before the time, that's fine — grip is part of it."}
+    watch:"Don't lean to one side or let your shoulders shrug up. If your grip gives out before the time, that's fine — grip is part of it."},
+
+  /* --- replaces the kneeling cable crunch --- */
+  seatedcrunch:{name:"Seated machine crunch",sets:2,lo:12,hi:15,type:"reps",
+    setup:"Set the seat so the chest pad sits across your upper chest. Grip the handles lightly.",
+    move:"Curl your ribs down toward your hips — think about shortening the front of your torso. Return slowly.",
+    watch:"The movement is your spine curling, not your hips folding. If you're just leaning forward from the hips, drop the weight."},
+  pallof:{name:"Pallof press",sets:2,lo:12,hi:15,type:"reps",
+    setup:"Stand side-on to a cable set at chest height. Hold the handle at your chest with both hands, step away so there's tension.",
+    move:"Press the handle straight out in front of you, hold for two seconds while the cable tries to twist you, then bring it back.",
+    watch:"Your torso should not rotate at all — that's the entire point. Do both sides."},
+
+  /* --- glute-focused --- */
+  hipthrust:{name:"Hip thrust",sets:3,lo:10,hi:12,type:"reps",
+    setup:"Use the machine if there is one. Otherwise sit on the floor with your upper back against a bench, weight across your hips on a pad.",
+    move:"Drive through your heels and push your hips up until your body is flat from knees to shoulders. Squeeze hard at the top for a beat, lower under control.",
+    watch:"The lift comes from your hips, not your lower back. Tuck your ribs down and keep your chin tucked. If you feel it in your lower back you're arching instead of squeezing."},
+  legpresshigh:{name:"Leg press, feet high & wide",sets:3,lo:10,hi:12,type:"reps",
+    setup:"Same machine as usual, but set your feet high on the platform and wider than shoulder-width, toes turned out.",
+    move:"Lower under control as far as your back stays flat against the pad, then push through your heels.",
+    watch:"Foot position is the whole point — high and wide moves the work from your quads to your glutes and hamstrings. Push through heels, not toes."},
+  abduction:{name:"Seated hip abduction",sets:3,lo:15,hi:20,type:"reps",
+    setup:"Sit with the pads against the outside of your knees. Sit tall, don't slouch back.",
+    move:"Push your knees apart against the pads, pause at the widest point, then return slowly.",
+    watch:"Lean forward slightly to bias the upper glute. Control the way back in — don't let the stack slam."},
+  kickback:{name:"Cable glute kickback",sets:2,lo:12,hi:15,type:"reps",
+    setup:"Ankle strap on a low cable. Face the machine, hold on for balance, soft bend in the standing leg.",
+    move:"Drive the working leg back and slightly up, squeezing the glute. Pause, return slowly.",
+    watch:"Small range, big squeeze. If your lower back is arching to get more height, you've gone too far. Do both sides."},
+  backext:{name:"Back extension, glute-focused",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Set the pad just below your hip bones so your hips can bend freely.",
+    move:"Round your upper back slightly, lower down, then squeeze your glutes to bring yourself back up to flat.",
+    watch:"Stop at flat — don't arch up past straight. Squeezing glutes, not arching the lower back, is what makes this a glute exercise."},
+  stepup:{name:"Supported step-up",sets:2,lo:8,hi:10,type:"reps",
+    setup:"A low box or the bottom step of a plyo box. Hold a rail or the frame for balance — always.",
+    move:"Step up driving through the heel of the top foot, stand tall, then step down slowly under control.",
+    watch:"Start lower than you think. The slow step down is where the work is. Do both sides."},
+  standabduction:{name:"Standing cable abduction",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Ankle strap on a low cable, standing side-on, holding the frame for balance.",
+    move:"Lift the working leg out to the side against the cable, pause, lower slowly.",
+    watch:"Stand tall — don't lean away to get more range. Small controlled movement beats a big sloppy one. Both sides."}
 };
-var PLAN={A:["legpress","chestpress","cablerow","rdl","crunch"],
-          B:["goblet","pulldown","shoulderpress","legcurl","carry"]};
+
+/* Each person gets their own rotation. His alternates A/B; hers cycles
+   glutes → upper → glutes so the glutes get trained twice a week. */
+var PROGRAMS={
+  a:{ label:"his",
+      order:["A","B"],
+      days:{
+        A:{title:"Workout A",ex:["legpress","chestpress","cablerow","rdl","seatedcrunch"]},
+        B:{title:"Workout B",ex:["goblet","pulldown","shoulderpress","legcurl","carry"]}
+      }},
+  b:{ label:"hers",
+      order:["G1","U","G2"],
+      days:{
+        G1:{title:"Glutes",ex:["hipthrust","legpresshigh","abduction","legcurl","kickback"]},
+        U:{title:"Upper body",ex:["pulldown","chestpress","cablerow","shoulderpress","seatedcrunch"]},
+        G2:{title:"Glutes & hamstrings",ex:["rdl","backext","stepup","standabduction","abduction"]}
+      }}
+};
+/* No treadmill — repeated impact is the thing we're avoiding. */
+var CARDIO=["Rower","Recumbent bike","Elliptical","Indoor track","Swim","Therapy pool","Skipped"];
+
+function prog(){ return PROGRAMS[P()]; }
+function dayEx(code){
+  var d=prog().days[code];
+  if(d) return d.ex;
+  // a session logged under the old shared plan
+  var legacy={A:["legpress","chestpress","cablerow","rdl","crunch"],
+              B:["goblet","pulldown","shoulderpress","legcurl","carry"]};
+  return legacy[code]||[];
+}
+function dayTitle(code){
+  var d=prog().days[code];
+  return d?d.title:("Workout "+code);
+}
+/* History shows what was actually logged, not today's template — otherwise a
+   session containing an exercise we've since retired would render blank. */
+function histKeys(sess){
+  var tpl=dayEx(sess.workout), logged=Object.keys(sess.ex||{});
+  return tpl.filter(function(k){return logged.indexOf(k)>-1})
+    .concat(logged.filter(function(k){return tpl.indexOf(k)<0}));
+}
 
 /* ============ helpers ============ */
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -426,30 +514,35 @@ function lastRecord(exKey){
   return null;
 }
 function nextWorkout(){
-  var s=sessions();
-  if(!s.length) return "A";
-  return s[s.length-1].workout==="A"?"B":"A";
+  var s=sessions(), order=prog().order;
+  if(!s.length) return order[0];
+  var i=order.indexOf(s[s.length-1].workout);
+  return i<0?order[0]:order[(i+1)%order.length];
+}
+function cycleWorkout(cur){
+  var order=prog().order, i=order.indexOf(cur);
+  return i<0?order[0]:order[(i+1)%order.length];
 }
 
 /* ============ draft (in-progress session) ============ */
 var draft=null;
-function newDraft(w){ return {date:today(),workout:w,ex:{},cardio:{min:"",incline:""}}; }
+function newDraft(w){ return {date:today(),workout:w,ex:{},cardio:{min:"",machine:CARDIO[0]}}; }
 function ensureDraft(){ if(!draft) draft=newDraft(nextWorkout()); return draft; }
 
 /* ============ TODAY ============ */
 function renderToday(){
   var d=ensureDraft(), n=sessions().length, out=[];
   out.push('<p class="eyebrow">Session '+String(n+1).padStart(2,"0")+' &middot; '+esc(name(P()))+'</p>');
-  out.push('<div class="session-head"><div><h1>Workout '+d.workout+'</h1>'+
+  out.push('<div class="session-head"><div><h1>'+esc(dayTitle(d.workout))+'</h1>'+
     '<p class="sub">'+fmtDate(d.date)+'</p></div>'+
-    '<button class="swap" id="swapW">Switch to '+(d.workout==="A"?"B":"A")+'</button></div>');
+    '<button class="swap" id="swapW">Switch to '+esc(dayTitle(cycleWorkout(d.workout)))+'</button></div>');
 
   if(n<6){
     out.push('<div class="note-banner"><b>First weeks: go too easy on purpose.</b><br>'+
       'You should leave thinking you could have done more. Find your seat settings and write them in the notes — that\'s the whole job right now.</div>');
   }
 
-  PLAN[d.workout].forEach(function(k,i){
+  dayEx(d.workout).forEach(function(k,i){
     var e=EX[k], prev=lastRecord(k), rec=d.ex[k]||{weight:"",reps:[]};
     var beat=prev&&volume(rec)>volume(prev);
     var delta=beat?("+"+Math.round(((volume(rec)/volume(prev))-1)*100)+"%"):"";
@@ -483,15 +576,24 @@ function renderToday(){
     out.push('</article>');
   });
 
-  if(d.workout==="B"){
+  var list=dayEx(d.workout);
+  if(list.indexOf("goblet")>-1){
     out.push('<div class="note-banner" style="margin-top:14px"><b>Squat feeling bad?</b><br>'+
       'Swap goblet squats for leg press with your feet set higher on the platform. No shame in it — you\'ll get there.</div>');
   }
+  if(list.indexOf("hipthrust")>-1||list.indexOf("backext")>-1){
+    out.push('<div class="note-banner" style="margin-top:14px"><b>Hips, not lower back.</b><br>'+
+      'On thrusts and back extensions, tuck your ribs down and push your hips forward. If you feel it in your lower back, you\'re arching instead of squeezing — go lighter.</div>');
+  }
 
-  out.push('<h2>Walk it off</h2><div class="card"><div class="cardio-grid">'+
+  out.push('<h2>Cardio</h2><div class="card"><div class="cardio-grid">'+
+    '<div style="flex:1.4"><span>Machine</span><select id="c-machine">'+
+      CARDIO.map(function(c){
+        return '<option value="'+c+'"'+(d.cardio.machine===c?' selected':'')+'>'+c+'</option>';
+      }).join("")+
+    '</select></div>'+
     '<div><span>Minutes</span><input type="number" inputmode="numeric" id="c-min" placeholder="10" value="'+(d.cardio.min||"")+'"></div>'+
-    '<div><span>Incline</span><input type="number" inputmode="numeric" id="c-inc" placeholder="0" value="'+(d.cardio.incline||"")+'"></div>'+
-    '</div></div>');
+    '</div><p class="sub" style="margin:10px 0 0;font-size:13px">Build the minutes before you build the effort.</p></div>');
 
   out.push('<button class="primary" id="finish">Finish session</button>');
   out.push('<button class="ghost" id="clearDraft">Clear this session</button>');
@@ -517,12 +619,12 @@ function renderHistory(){
       var done=Object.keys(sess.ex||{}).filter(function(k){return sess.ex[k].weight}).length;
       out.push('<div class="hist-wrap"><button class="hist" data-hist="'+idx+'">'+
         '<div class="hist-badge">'+sess.workout+'</div><div class="hist-main">'+
-        '<b>'+fmtDate(sess.date)+'</b><small>'+done+' exercises'+
-        (sess.cardio&&sess.cardio.min?(' &middot; '+sess.cardio.min+' min walk'):'')+'</small></div></button>'+
+        '<b>'+fmtDate(sess.date)+'</b><small>'+esc(dayTitle(sess.workout))+' &middot; '+done+' exercises'+
+        (sess.cardio&&sess.cardio.min?(' &middot; '+sess.cardio.min+' min '+esc((sess.cardio.machine||'cardio').toLowerCase())):'')+'</small></div></button>'+
         '<div class="hist-detail" id="h-'+idx+'">'+
-        (PLAN[sess.workout]||[]).map(function(k){
+        histKeys(sess).map(function(k){
           var r=sess.ex&&sess.ex[k];
-          if(!r||!r.weight) return "";
+          if(!r||!r.weight||!EX[k]) return "";
           return '<div><span>'+esc(EX[k].name)+'</span><span>'+r.weight+' '+unit()+' &middot; '+(r.reps||[]).join(" / ")+'</span></div>';
         }).join("")+'</div></div>');
     });
@@ -587,10 +689,12 @@ function spark(v){
 
 /* ============ GUIDE ============ */
 function renderGuide(){
-  var out=['<p class="eyebrow">Reference</p><h1>How-to</h1><p class="sub">Every movement in the program.</p>'];
-  ["A","B"].forEach(function(w){
-    out.push('<h2>Workout '+w+'</h2>');
-    PLAN[w].forEach(function(k){
+  var pr=prog();
+  var out=['<p class="eyebrow">Reference &middot; '+esc(name(P()))+'</p><h1>How-to</h1><p class="sub">Every movement in '+pr.label+' program.</p>'];
+  pr.order.forEach(function(code){
+    var day=pr.days[code];
+    out.push('<h2>'+esc(day.title)+'</h2>');
+    day.ex.forEach(function(k){
       var e=EX[k];
       out.push('<div class="g-item"><button data-g="'+k+'" aria-expanded="false">'+esc(e.name)+
         '<span class="g-tag">'+e.sets+'&times;'+e.lo+'–'+e.hi+'</span></button>'+
@@ -766,7 +870,7 @@ document.addEventListener("click",function(ev){
   }
 
   if(t.id==="swapW"){
-    var d=ensureDraft(); d.workout=d.workout==="A"?"B":"A"; d.ex={}; renderToday(); return;
+    var d=ensureDraft(); d.workout=cycleWorkout(d.workout); d.ex={}; renderToday(); return;
   }
   if(t.id==="clearDraft"){ draft=null; renderToday(); toast("Session cleared"); return; }
 
@@ -815,7 +919,7 @@ document.addEventListener("input",function(ev){
     refreshBeat(k); return;
   }
   if(el.id==="c-min"){ ensureDraft().cardio.min=el.value; return; }
-  if(el.id==="c-inc"){ ensureDraft().cardio.incline=el.value; return; }
+  if(el.id==="c-machine"){ ensureDraft().cardio.machine=el.value; return; }
   if(el.id==="n-a"||el.id==="n-b"){
     DB.people[el.id==="n-a"?"a":"b"].name=el.value.trim().slice(0,14)||(el.id==="n-a"?"Me":"Her");
     save(); renderWho(); return;
