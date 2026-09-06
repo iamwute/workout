@@ -293,6 +293,19 @@ nav button{
 nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current="true"]{color:var(--accent)}
 
+
+.weekbar{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.dots{display:flex;gap:5px}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--line);display:block}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.wk{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.pr{display:inline-block;vertical-align:middle;background:var(--accent);color:var(--accent-ink);
+  font-family:var(--display);font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 6px;border-radius:5px;margin-left:5px}
+.routine-opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;
+  padding:12px;margin-bottom:6px;color:var(--muted);font-family:var(--display);font-weight:700;font-size:13px;min-height:46px}
+.routine-opt[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -334,7 +347,7 @@ var KEY="threedays.v1", mem=null, persists=true;
 try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); }catch(e){ persists=false; }
 
 function blank(){
-  return {v:1, active:"a", units:"lb",
+  return {v:1, active:"a", units:"lb", routines:{a:"r3",b:"r3"},
     people:{a:{name:"Me"}, b:{name:"Her"}},
     sessions:{a:[],b:[]},
     weights:{a:[],b:[]}};
@@ -348,6 +361,7 @@ function load(){
     if(!d||!d.people) return blank();
     d.sessions=d.sessions||{a:[],b:[]};
     d.weights=d.weights||{a:[],b:[]};
+    d.routines=d.routines||{a:"r3",b:"r3"};
     return d;
   }catch(e){ return blank(); }
 }
@@ -440,27 +454,112 @@ var EX={
     setup:"Ankle strap on a low cable, standing side-on, holding the frame for balance.",
     move:"Lift the working leg out to the side against the cable, pause, lower slowly.",
     watch:"Stand tall — don't lean away to get more range. Small controlled movement beats a big sloppy one. Both sides."}
+  ,
+  /* ---------- added in v3: more of the machine circuit ---------- */
+  legext:{name:"Leg extension",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Back against the pad, shin pad sitting just above your ankles. Line the pivot up with your knee.",
+    move:"Straighten your legs until they're almost locked, squeeze for a beat, then lower slowly.",
+    watch:"Don't kick and drop. The slow lower is the exercise. If your hips lift off the seat, go lighter."},
+  calfseated:{name:"Seated calf raise",sets:3,lo:15,hi:20,type:"reps",
+    setup:"Balls of your feet on the platform, pad snug across your thighs.",
+    move:"Push all the way up onto your toes, hold a second at the top, then let your heels sink all the way down.",
+    watch:"Full range beats heavy. Most people bounce a heavy stack two inches and get nothing."},
+  calfstand:{name:"Standing calf raise",sets:3,lo:15,hi:20,type:"reps",
+    setup:"Machine or a step, balls of your feet on the edge, holding on for balance.",
+    move:"Rise onto your toes as high as you can, pause, then lower until you feel the stretch.",
+    watch:"Same as seated — control both directions. No bouncing."},
+  pecdeck:{name:"Pec deck",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Seat height so the handles sit level with your chest. Soft bend in the elbows.",
+    move:"Bring the handles together in front of your chest, squeeze, then open slowly until you feel a stretch.",
+    watch:"Keep the elbow angle fixed — this is a hug, not a press. Shoulders stay down and back."},
+  inclinepress:{name:"Incline chest press",sets:3,lo:10,hi:12,type:"reps",
+    setup:"Machine or bench set to about 30–45 degrees. Handles or dumbbells at upper chest height.",
+    move:"Press up and slightly in, then lower under control back to your upper chest.",
+    watch:"Hits the upper chest where the flat press doesn't. Don't set the incline too steep or it becomes a shoulder press."},
+  lateralraise:{name:"Lateral raise",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Light dumbbells, arms at your sides, tiny bend in the elbows. Or the machine if they have one.",
+    move:"Lift out to the sides until your hands are level with your shoulders. Lower slowly.",
+    watch:"Go much lighter than you think. If you're swinging or shrugging, it's too heavy. This one is never heavy."},
+  reardelt:{name:"Rear delt fly",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Pec deck reversed, or chest against an incline bench with light dumbbells.",
+    move:"Open your arms out and back, squeezing your shoulder blades. Return slowly.",
+    watch:"Light weight, think about your elbows leading. This is the muscle that undoes desk posture."},
+  facepull:{name:"Face pull",sets:2,lo:15,hi:15,type:"reps",
+    setup:"Rope on a cable set at about head height. Step back so there's tension.",
+    move:"Pull the rope toward your forehead, hands separating, elbows high. Squeeze, then return.",
+    watch:"High elbows is the whole thing. Best exercise in the gym for shoulders that ache from sitting."},
+  csrow:{name:"Chest-supported row",sets:3,lo:10,hi:12,type:"reps",
+    setup:"Chest against the pad, feet planted. Grab the handles with straight arms.",
+    move:"Pull the handles back, driving your elbows past your ribs. Squeeze, then let it stretch forward.",
+    watch:"The chest pad means you can't cheat with your lower back — that's why it's here. Let it do its job."},
+  tripushdown:{name:"Triceps pushdown",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Rope or bar on a high cable. Elbows tucked to your sides.",
+    move:"Straighten your arms down, squeeze at the bottom, then let it come back up to about 90 degrees.",
+    watch:"Elbows stay pinned to your ribs. If they're drifting forward, you're using your shoulders."},
+  curl:{name:"Biceps curl",sets:3,lo:12,hi:15,type:"reps",
+    setup:"Dumbbells or a cable, standing tall, elbows at your sides.",
+    move:"Curl up, squeeze, lower slowly all the way down to straight arms.",
+    watch:"Don't swing your body. If your back is moving, drop the weight. Full extension at the bottom."},
+  adduction:{name:"Seated hip adduction",sets:3,lo:15,hi:20,type:"reps",
+    setup:"Sit with the pads against the inside of your knees, legs starting apart.",
+    move:"Squeeze your knees together, pause, then let them open slowly under control.",
+    watch:"The inner-thigh counterpart to the abduction machine. Slow on the way out is where the work is."},
+  hacksquat:{name:"Hack squat",sets:3,lo:8,hi:12,type:"reps",
+    setup:"Shoulders under the pads, back flat against the backrest, feet mid-platform shoulder-width.",
+    move:"Lower until your knees reach about 90 degrees, then drive back up through your whole foot.",
+    watch:"The back support makes this friendlier than a free squat. Feet a little higher takes pressure off the knees."},
+  ladder:{name:"Jacob's Ladder",sets:3,lo:60,hi:120,type:"time",
+    setup:"Put the waist belt on — it controls the speed and it's what engages the safety brake. Grab the vertical handles, step onto the first rung.",
+    move:"Climb hand over hand, staying low on the ladder. Higher up = faster. Stay low and let it be slow. To get off: stop climbing, let it coast down, and wait for the brake before stepping off.",
+    watch:"Max user weight is 350 lb. Beginners often hit a high heart rate in 3 minutes flat — start with 1 minute on, 2 minutes off, and build. Never step off while it's moving."},
+  ergrow:{name:"Rower intervals",sets:3,lo:120,hi:240,type:"time",
+    setup:"Straps snug over the balls of your feet, damper around 4–5. Sit tall.",
+    move:"Legs push first, then lean back, then pull the handle to your ribs. Reverse that order coming back: arms, body, legs.",
+    watch:"Legs do about 60% of the work. If your arms are pulling first, you'll wreck your lower back and get nowhere."}
 };
 
 /* Each person gets their own rotation. His alternates A/B; hers cycles
    glutes → upper → glutes so the glutes get trained twice a week. */
 var PROGRAMS={
   a:{ label:"his",
-      order:["A","B"],
       days:{
-        A:{title:"Workout A",ex:["legpress","chestpress","cablerow","rdl","seatedcrunch"]},
-        B:{title:"Workout B",ex:["goblet","pulldown","shoulderpress","legcurl","carry"]}
+        /* original days kept under their original codes so existing logs still resolve */
+        A:{title:"Full body A",ex:["legpress","chestpress","cablerow","rdl","seatedcrunch"]},
+        B:{title:"Full body B",ex:["goblet","pulldown","shoulderpress","legcurl","carry"]},
+        LP:{title:"Lower — quads",ex:["legpress","legext","legcurl","calfseated","pallof"]},
+        UP:{title:"Upper — push",ex:["chestpress","shoulderpress","pecdeck","lateralraise","tripushdown"]},
+        LB:{title:"Lower — posterior",ex:["rdl","hipthrust","legcurl","backext","calfstand"]},
+        UB:{title:"Upper — pull",ex:["pulldown","csrow","reardelt","curl","facepull"]},
+        CD:{title:"Conditioning",ex:["ladder","ergrow","carry","pallof"]}
+      },
+      routines:{
+        r3:{label:"3 days — full body",order:["A","B"]},
+        r4:{label:"4 days — upper / lower",order:["LP","UP","LB","UB"]},
+        r5:{label:"5 days — upper / lower + conditioning",order:["LP","UP","LB","UB","CD"]}
       }},
   b:{ label:"hers",
-      order:["G1","U","G2"],
       days:{
         G1:{title:"Glutes",ex:["hipthrust","legpresshigh","abduction","legcurl","kickback"]},
         U:{title:"Upper body",ex:["pulldown","chestpress","cablerow","shoulderpress","seatedcrunch"]},
-        G2:{title:"Glutes & hamstrings",ex:["rdl","backext","stepup","standabduction","abduction"]}
+        G2:{title:"Glutes & hamstrings",ex:["rdl","backext","stepup","standabduction","abduction"]},
+        U2:{title:"Upper — pull & arms",ex:["csrow","pecdeck","reardelt","curl","facepull"]},
+        G3:{title:"Glutes — machines",ex:["hacksquat","hipthrust","adduction","abduction","calfseated"]},
+        CD:{title:"Conditioning",ex:["ladder","ergrow","carry","pallof"]}
+      },
+      routines:{
+        r3:{label:"3 days — glutes, upper, glutes",order:["G1","U","G2"]},
+        r4:{label:"4 days — glutes ×2, upper ×2",order:["G1","U","G2","U2"]},
+        r5:{label:"5 days — adds a conditioning day",order:["G1","U","G2","U2","CD"]},
+        r6:{label:"6 days — glutes ×3",order:["G1","U","G2","U2","G3","CD"]}
       }}
 };
+function routineKey(){
+  var r=(DB.routines||{})[P()];
+  return PROGRAMS[P()].routines[r]?r:"r3";
+}
+function routine(){ return PROGRAMS[P()].routines[routineKey()]; }
 /* No treadmill — repeated impact is the thing we're avoiding. */
-var CARDIO=["Rower","Recumbent bike","Elliptical","Indoor track","Swim","Therapy pool","Skipped"];
+var CARDIO=["Rower","Jacob's Ladder","Recumbent bike","Elliptical","Indoor track","Swim","Therapy pool","Skipped"];
 
 function prog(){ return PROGRAMS[P()]; }
 function dayEx(code){
@@ -514,15 +613,50 @@ function lastRecord(exKey){
   return null;
 }
 function nextWorkout(){
-  var s=sessions(), order=prog().order;
+  var s=sessions(), order=routine().order;
   if(!s.length) return order[0];
   var i=order.indexOf(s[s.length-1].workout);
   return i<0?order[0]:order[(i+1)%order.length];
 }
 function cycleWorkout(cur){
-  var order=prog().order, i=order.indexOf(cur);
+  var order=routine().order, i=order.indexOf(cur);
   return i<0?order[0]:order[(i+1)%order.length];
 }
+
+
+/* ============ streaks, weeks, personal records ============ */
+function weekStart(d){
+  var x=new Date(d+"T12:00:00");
+  x.setDate(x.getDate()-((x.getDay()+6)%7));   // Monday
+  return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+}
+function sessionsThisWeek(){
+  var w=weekStart(today());
+  return sessions().filter(function(s){return weekStart(s.date)===w;}).length;
+}
+function weekTarget(){ return routine().order.length; }
+function streakWeeks(){
+  var byWeek={};
+  sessions().forEach(function(s){ var w=weekStart(s.date); byWeek[w]=(byWeek[w]||0)+1; });
+  var target=Math.max(2,weekTarget()-1), n=0;
+  var cur=new Date(weekStart(today())+"T12:00:00");
+  // don't punish the week in progress
+  if((byWeek[weekStart(today())]||0)<target) cur.setDate(cur.getDate()-7);
+  for(var i=0;i<520;i++){
+    var k=cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")+"-"+String(cur.getDate()).padStart(2,"0");
+    if((byWeek[k]||0)>=target){ n++; cur.setDate(cur.getDate()-7); } else break;
+  }
+  return n;
+}
+function bestWeight(k){
+  var best=0;
+  sessions().forEach(function(s){
+    var r=s.ex&&s.ex[k];
+    if(r&&Number(r.weight)>best) best=Number(r.weight);
+  });
+  return best;
+}
+function totalSessions(){ return sessions().length; }
 
 /* ============ draft (in-progress session) ============ */
 var draft=null;
@@ -533,6 +667,11 @@ function ensureDraft(){ if(!draft) draft=newDraft(nextWorkout()); return draft; 
 function renderToday(){
   var d=ensureDraft(), n=sessions().length, out=[];
   out.push('<p class="eyebrow">Session '+String(n+1).padStart(2,"0")+' &middot; '+esc(name(P()))+'</p>');
+  var doneW=sessionsThisWeek(), tgt=weekTarget(), stk=streakWeeks(), dots='';
+  for(var w=0;w<tgt;w++) dots+='<i class="dot'+(w<doneW?' on':'')+'"></i>';
+  out.push('<div class="weekbar"><div class="dots">'+dots+'</div>'+
+    '<span class="wk">'+doneW+' / '+tgt+' this week'+
+    (stk>0?(' &middot; '+stk+' week streak'):'')+'</span></div>');
   out.push('<div class="session-head"><div><h1>'+esc(dayTitle(d.workout))+'</h1>'+
     '<p class="sub">'+fmtDate(d.date)+'</p></div>'+
     '<button class="swap" id="swapW">Switch to '+esc(dayTitle(cycleWorkout(d.workout)))+'</button></div>');
@@ -545,12 +684,14 @@ function renderToday(){
   dayEx(d.workout).forEach(function(k,i){
     var e=EX[k], prev=lastRecord(k), rec=d.ex[k]||{weight:"",reps:[]};
     var beat=prev&&volume(rec)>volume(prev);
+    var pb=bestWeight(k), isPR=pb>0&&Number(rec.weight)>pb;
     var delta=beat?("+"+Math.round(((volume(rec)/volume(prev))-1)*100)+"%"):"";
     var unitWord=e.type==="time"?"sec":"reps";
 
     out.push('<article class="ex'+(beat?' beat':'')+'" data-ex="'+k+'">');
     out.push('<div class="ex-head"><div class="ex-num">'+(i+1)+'</div><div class="ex-title">'+
-      '<h3>'+esc(e.name)+'</h3><p class="ex-scheme">'+e.sets+' sets &times; '+e.lo+'–'+e.hi+' '+unitWord+'</p></div></div>');
+      '<h3>'+esc(e.name)+(isPR?' <span class="pr">New best</span>':'')+'</h3>'+
+      '<p class="ex-scheme">'+e.sets+' sets &times; '+e.lo+'–'+e.hi+' '+unitWord+'</p></div></div>');
 
     if(prev){
       out.push('<div class="target"><span class="target-label">Beat this</span><div class="target-row">'+
@@ -691,7 +832,7 @@ function spark(v){
 function renderGuide(){
   var pr=prog();
   var out=['<p class="eyebrow">Reference &middot; '+esc(name(P()))+'</p><h1>How-to</h1><p class="sub">Every movement in '+pr.label+' program.</p>'];
-  pr.order.forEach(function(code){
+  routine().order.forEach(function(code){
     var day=pr.days[code];
     out.push('<h2>'+esc(day.title)+'</h2>');
     day.ex.forEach(function(k){
@@ -730,6 +871,12 @@ function openSheet(){
     '<h2>Settings</h2>'+
     '<div class="field"><label for="n-a">First person</label><input type="text" id="n-a" value="'+esc(DB.people.a.name)+'" maxlength="14"></div>'+
     '<div class="field"><label for="n-b">Second person</label><input type="text" id="n-b" value="'+esc(DB.people.b.name)+'" maxlength="14"></div>'+
+    '<div class="field"><label>'+esc(name(P()))+"'s routine</label>"+
+      Object.keys(PROGRAMS[P()].routines).map(function(r){
+        return '<button class="routine-opt" data-rt="'+r+'" aria-pressed="'+(routineKey()===r)+'">'+
+          esc(PROGRAMS[P()].routines[r].label)+'</button>';
+      }).join("")+
+    '<p class="sub" style="font-size:13px;margin:8px 0 0">Switching routines never touches your logged sessions.</p></div>'+
     '<div class="field"><label>Units</label><div class="seg" id="unitSeg">'+
       '<button data-u="lb" aria-pressed="'+(DB.units==="lb")+'">Pounds</button>'+
       '<button data-u="kg" aria-pressed="'+(DB.units==="kg")+'">Kilos</button></div></div>'+
@@ -858,6 +1005,14 @@ document.addEventListener("click",function(ev){
     }
     return;
   }
+  if(t.dataset.rt){
+    DB.routines=DB.routines||{}; DB.routines[P()]=t.dataset.rt; save();
+    draft=null;
+    document.querySelectorAll(".routine-opt").forEach(function(btn){
+      btn.setAttribute("aria-pressed",String(btn.dataset.rt===t.dataset.rt));
+    });
+    renderToday(); return;
+  }
   if(t.dataset.u){
     DB.units=t.dataset.u; save();
     // update in place — re-rendering the sheet would throw away a half-typed name
@@ -929,6 +1084,18 @@ document.addEventListener("input",function(ev){
 function refreshBeat(k){
   var card=document.querySelector('[data-ex="'+k+'"]'); if(!card) return;
   var prev=lastRecord(k), rec=(draft&&draft.ex[k])||null;
+
+  // personal best badge, live as you type
+  var h3=card.querySelector(".ex-title h3"), badge=h3?h3.querySelector(".pr"):null;
+  var pb=bestWeight(k), isPR=pb>0&&rec&&Number(rec.weight)>pb;
+  if(h3){
+    if(isPR&&!badge){
+      var sp=document.createElement("span");
+      sp.className="pr"; sp.textContent="New best";
+      h3.appendChild(document.createTextNode(" ")); h3.appendChild(sp);
+    }else if(!isPR&&badge){ badge.remove(); }
+  }
+
   if(!prev||!rec){ card.classList.remove("beat"); return; }
   var beat=volume(rec)>volume(prev);
   card.classList.toggle("beat",beat);
