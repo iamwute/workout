@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Three Days">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./favicon.png" sizes="32x32">
 <title>Three Days</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -886,6 +889,10 @@ function openSheet(){
     '<button class="ghost" id="exportBtn">Download backup</button>'+
     '<button class="ghost" id="importBtn">Restore from backup</button>'+
     '<button class="ghost danger" id="wipeBtn">Erase everything</button>'+
+    '<h2>This device</h2>'+
+    (isInstalled()
+      ? '<p class="sub">Installed as an app on this phone. Your data is safest here — installed apps are exempt from the 7-day storage clear-out Safari applies to ordinary tabs.</p>'
+      : '<p class="sub stale">Running in a browser tab. Use your browser menu &rarr; <b>Add to Home Screen</b> to install it. It works offline once installed, and your data stops being subject to Safari\'s 7-day clear-out.</p>')+
     (persists?"":'<p class="sub" style="margin-top:16px;color:#E8836F">Storage is blocked in this browser, so nothing will be saved when you close the tab. It works normally on your own site.</p>')+
     '<button class="primary" id="closeSheet">Done</button>';
   $("#scrim").classList.add("on");
@@ -1117,6 +1124,18 @@ function finish(){
   DB.sessions[P()].push(clean); save(); draft=null; stopTimer();
   toast("Session "+DB.sessions[P()].length+" saved. Well done.");
   go("history");
+}
+
+/* ============ installable web app ============ */
+// Needs https, so this is a no-op when opened straight off the filesystem.
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+function isInstalled(){
+  return window.matchMedia("(display-mode: standalone)").matches ||
+         navigator.standalone===true;
 }
 
 /* ============ boot ============ */
